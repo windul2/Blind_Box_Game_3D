@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#ff355d" />
+  <title>블라인드박스 러시 | 오프라인 굿즈 구하기</title>
+  <meta name="description" content="오산 블라인드박스 패션점 홍보 페이지 이미지로 만든 모바일 수집 게임" />
+  <style>
+    :root{
+      --bg:#07070e;
+      --panel:rgba(16,12,24,.74);
+      --line:rgba(255,255,255,.17);
+      --text:#fff7fb;
+      --muted:#d8c8d2;
+      --pink:#ff355d;
+      --hot:#ff5f87;
+      --yellow:#ffd166;
+      --mint:#80ffdb;
+      --blue:#73d2ff;
+      --safe-bottom:env(safe-area-inset-bottom);
+      --safe-top:env(safe-area-inset-top);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{
+      margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+      touch-action:none;
+    }
+    body::before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:
+        radial-gradient(circle at 15% 10%,rgba(255,53,93,.36),transparent 30rem),
+        radial-gradient(circle at 90% 14%,rgba(115,210,255,.22),transparent 24rem),
+        radial-gradient(circle at 45% 100%,rgba(128,255,219,.18),transparent 28rem),
+        linear-gradient(180deg,#07070e 0%,#19101d 54%,#08070e 100%);
+    }
+    body::after{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.08;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+    }
+    a{color:inherit;text-decoration:none}
+    #game{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;outline:0}
+    .screen-shell{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;padding:14px}
+    .phone-frame{
+      width:min(100%,480px);height:min(100%,900px);aspect-ratio:9/16;max-height:calc(100svh - 18px);
+      position:relative;border:1px solid rgba(255,255,255,.18);border-radius:34px;overflow:hidden;
+      box-shadow:0 24px 90px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05);
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.04));
+    }
+    .phone-frame::before{content:"";position:absolute;inset:0;border-radius:34px;pointer-events:none;box-shadow:inset 0 0 90px rgba(255,53,93,.14), inset 0 -80px 120px rgba(0,0,0,.38)}
+    .hud{position:absolute;left:12px;right:12px;top:12px;z-index:10;display:grid;gap:8px;pointer-events:auto}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .brand{
+      min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;
+      border:1px solid var(--line);background:rgba(10,8,14,.56);backdrop-filter:blur(14px);border-radius:18px;
+      font-weight:1000;letter-spacing:-.055em;box-shadow:0 12px 34px rgba(0,0,0,.28);text-align:center;
+    }
+    .brand-badge{width:30px;height:30px;flex:0 0 30px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--yellow),var(--pink));color:#1a0610;transform:rotate(-8deg);box-shadow:0 0 24px rgba(255,53,93,.45)}
+    .brand span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+    button,.link-btn,.small-btn,.big-btn,.ghost-btn{
+      font-family:inherit;cursor:pointer;text-align:center;line-height:1.18;
+      display:inline-flex;align-items:center;justify-content:center;place-items:center;
+      white-space:normal;word-break:keep-all;vertical-align:middle;
+    }
+    .link-btn,.small-btn{
+      border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;border-radius:16px;
+      min-height:44px;padding:0 12px;font-weight:950;letter-spacing:-.04em;backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(0,0,0,.24)
+    }
+    .link-btn{background:linear-gradient(135deg,var(--pink),#ff7a18);border:0;color:#fff;white-space:nowrap;min-width:112px}
+    .score-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .stat{min-width:0;padding:8px 7px;border:1px solid rgba(255,255,255,.14);background:rgba(10,8,14,.52);backdrop-filter:blur(14px);border-radius:16px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+    .stat b{display:block;font-size:18px;line-height:1;letter-spacing:-.04em;text-align:center}
+    .stat span{display:block;margin-top:4px;font-size:11px;color:#e9d6df;font-weight:850;white-space:nowrap;text-align:center}
+    .status{padding:9px 12px;border:1px solid rgba(255,255,255,.14);background:rgba(10,8,14,.52);backdrop-filter:blur(14px);border-radius:17px;color:#ffeaf1;font-size:12px;font-weight:800;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.22);text-align:left}
+    .meter{height:9px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.10)}
+    .meter > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--mint),var(--yellow),var(--pink));border-radius:999px;box-shadow:0 0 18px rgba(255,209,102,.65);transition:width .12s linear}
+    .catch-preview{
+      position:absolute;z-index:17;left:14px;top:212px;width:184px;pointer-events:none;
+      border:1px solid rgba(255,255,255,.36);border-radius:24px;padding:11px;
+      background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,235,244,.18) 46%,rgba(10,8,14,.54));backdrop-filter:blur(18px);
+      box-shadow:0 24px 70px rgba(0,0,0,.42),0 0 42px rgba(255,209,102,.22),0 0 34px rgba(255,53,93,.26);
+      transform:translateY(10px) scale(.92) rotateY(-10deg);opacity:0;transition:.22s ease;
+    }
+    .catch-preview.show{opacity:1;transform:translateY(0) scale(1) rotateY(0deg)}
+    .preview-card-img{width:100%;aspect-ratio:4/5;border-radius:17px;overflow:hidden;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);box-shadow:inset 0 0 30px rgba(255,255,255,.13),0 0 22px rgba(255,255,255,.10)}
+    .preview-card-img img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(1.22) saturate(1.14) contrast(1.03)}
+    .preview-title{margin-top:7px;font-size:13px;font-weight:1000;letter-spacing:-.05em;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .preview-point{margin-top:2px;font-size:11px;font-weight:900;color:#ffe5b0;text-align:center;white-space:nowrap}
+    .overlay{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:18px;pointer-events:auto;background:radial-gradient(circle at 50% 18%,rgba(255,53,93,.26),transparent 22rem),linear-gradient(180deg,rgba(6,6,10,.68),rgba(6,6,10,.82));backdrop-filter:blur(6px)}
+    .modal{width:100%;border:1px solid rgba(255,255,255,.17);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.07));box-shadow:0 24px 90px rgba(0,0,0,.6);border-radius:30px;padding:22px;position:relative;overflow:hidden}
+    .modal::before{content:"";position:absolute;inset:-2px;background:radial-gradient(circle at 10% 0%,rgba(255,209,102,.28),transparent 14rem),radial-gradient(circle at 95% 4%,rgba(115,210,255,.22),transparent 14rem);pointer-events:none}
+    .modal > *{position:relative;z-index:1}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:7px 10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;color:#fff;font-size:12px;font-weight:950;text-align:center}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint);animation:pulse 1.2s infinite}
+    @keyframes pulse{50%{transform:scale(1.45);opacity:.55}}
+    h1{margin:14px 0 10px;font-size:clamp(39px,11vw,58px);line-height:.94;letter-spacing:-.09em}
+    .gradient{background:linear-gradient(90deg,#fff,var(--yellow),#ff99b2,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,53,93,.3))}
+    .lead{margin:0;color:#ffe9ef;font-size:15.5px;line-height:1.55;font-weight:760;letter-spacing:-.035em}
+    .rule{display:grid;gap:8px;margin:16px 0}
+    .rule div{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.18);border-radius:16px;color:#fff0f5;font-size:13.5px;line-height:1.38;font-weight:800}
+    .asset-note{margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);border-radius:16px;color:#fff3f7;font-size:12.5px;font-weight:850;line-height:1.35;text-align:center}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    .modal-actions .wide{grid-column:1/-1}
+    .big-btn{border:0;border-radius:18px;min-height:56px;padding:0 14px;font-weight:1000;letter-spacing:-.05em;color:#18060e;background:linear-gradient(135deg,var(--yellow),#ffb02e 45%,var(--pink));box-shadow:0 14px 34px rgba(255,53,93,.32)}
+    .ghost-btn{border:1px solid rgba(255,255,255,.18);border-radius:18px;min-height:56px;padding:0 14px;font-weight:1000;letter-spacing:-.05em;color:#fff;background:rgba(255,255,255,.1)}
+    .controls{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));z-index:12;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;pointer-events:auto}
+    .controls .main{background:linear-gradient(135deg,var(--pink),#ff7a18);border:0}
+    .touch-pad{position:absolute;left:0;right:0;bottom:0;height:58%;z-index:9;pointer-events:auto}
+    .floating-tip{position:absolute;left:50%;bottom:calc(88px + var(--safe-bottom));transform:translateX(-50%);z-index:11;padding:9px 12px;border-radius:999px;background:rgba(10,8,14,.52);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);font-size:12px;color:#ffe8ef;font-weight:900;white-space:nowrap;pointer-events:none;opacity:.9;text-align:center}
+    .toast{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.94);z-index:40;min-width:210px;max-width:92%;padding:13px 16px;border-radius:18px;background:linear-gradient(135deg,#fff,var(--yellow));color:#18060e;font-weight:1000;box-shadow:0 18px 50px rgba(0,0,0,.42);text-align:center;opacity:0;pointer-events:none;transition:.18s ease}
+    .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    .hidden{display:none!important}
+    .fallback-cover{position:absolute;inset:0;z-index:30;display:none;place-items:center;padding:22px;text-align:center;background:rgba(0,0,0,.72);backdrop-filter:blur(10px)}
+    .fallback-cover b{display:block;font-size:22px;margin-bottom:8px;color:#fff}
+    .fallback-cover p{margin:0;color:#ffeaf1;font-weight:800;line-height:1.55}
+    @media (max-width:420px){
+      .screen-shell{padding:0}.phone-frame{width:100%;height:100%;max-height:none;border-radius:0;border:0;aspect-ratio:auto}.phone-frame::before{border-radius:0}
+      .brand{font-size:14px}.brand-badge{width:28px;height:28px;flex-basis:28px}.link-btn,.small-btn{min-height:42px;padding:0 10px;font-size:13px}
+      .hud{left:10px;right:10px;top:calc(10px + var(--safe-top))}.score-row{gap:5px}.stat{padding:7px 4px;border-radius:14px}.stat b{font-size:17px}.stat span{font-size:10px}
+      .controls{left:10px;right:10px}.modal{padding:20px;border-radius:26px}.floating-tip{bottom:calc(84px + var(--safe-bottom))}
+      .catch-preview{top:calc(218px + var(--safe-top));left:14px;width:168px}
+    }
+    @media (max-width:350px){
+      h1{font-size:37px}.lead{font-size:14px}.modal-actions{grid-template-columns:1fr}.modal-actions .wide{grid-column:auto}.rule div{font-size:13px}.brand span:last-child{max-width:130px}.score-row{grid-template-columns:repeat(2,1fr)}
+      .catch-preview{width:146px;top:286px}.preview-title{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="블라인드박스 굿즈 게임 화면"></canvas>
+  <div class="screen-shell" aria-hidden="false">
+    <div class="phone-frame">
+      <div class="hud">
+        <div class="topline">
+          <a class="brand" href="https://windul2.github.io/Blind_Box/" target="_blank" rel="noopener" aria-label="홍보 페이지 열기">
+            <span class="brand-badge">?</span><span>블라인드박스 러시</span>
+          </a>
+          <a class="link-btn" href="https://windul2.github.io/Blind_Box/" target="_blank" rel="noopener">홍보 페이지</a>
+        </div>
+        <div class="score-row">
+          <div class="stat"><b id="score">0</b><span>점수</span></div>
+          <div class="stat"><b id="combo">0</b><span>콤보</span></div>
+          <div class="stat"><b id="time">45</b><span>남은 시간</span></div>
+          <div class="stat"><b id="stock">0</b><span>찜한 굿즈</span></div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <div class="status" id="assetStatus">굿즈 사진을 준비하는 중…</div>
+      </div>
+
+      <div class="catch-preview" id="catchPreview" aria-live="polite">
+        <div class="preview-card-img"><img id="previewImg" alt="방금 획득한 굿즈 클로즈업" /></div>
+        <div class="preview-title" id="previewTitle">굿즈 획득</div>
+        <div class="preview-point" id="previewPoint">+100</div>
+      </div>
+
+      <div class="touch-pad" id="touchPad" aria-label="터치 조작 영역"></div>
+      <div class="floating-tip" id="tip">손가락을 좌우로 밀어서 장바구니 이동</div>
+      <div class="toast" id="toast">+100</div>
+
+      <div class="controls">
+        <button class="small-btn" id="pauseBtn" type="button">일시정지</button>
+        <button class="small-btn main" id="startQuickBtn" type="button">시작</button>
+        <button class="small-btn" id="resetBtn" type="button">처음부터</button>
+      </div>
+
+      <div class="overlay" id="startOverlay">
+        <section class="modal">
+          <div class="eyebrow"><span class="dot"></span> 입체 굿즈 카드 게임</div>
+          <h1><span class="gradient">오프라인 굿즈<br/>구하기 작전</span></h1>
+          <p class="lead">홍보 페이지 속 블라인드박스·피규어·인형키링 사진이 3D 카드처럼 떨어집니다. 장바구니를 움직여 마음에 드는 굿즈를 찜하세요.</p>
+          <div class="rule">
+            <div>🎁 사진 굿즈 카드 = 점수 획득, 부딪히면 클로즈업 미리보기 표시</div>
+            <div>✨ 이벤트 카드 = 시간 보너스와 큰 점수</div>
+            <div>⚠️ 품절/빈 박스 = 콤보 끊김, 점수 감소</div>
+          </div>
+          <p class="asset-note" id="startAssetNote">굿즈 사진을 준비하는 중…</p>
+          <div class="modal-actions">
+            <button class="big-btn wide" id="startBtn" type="button">게임 시작</button>
+            <a class="ghost-btn" href="https://windul2.github.io/Blind_Box/" target="_blank" rel="noopener">홍보 페이지 보기</a>
+            <button class="ghost-btn" id="reloadAssetsBtn" type="button">이미지 다시 읽기</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="overlay hidden" id="endOverlay">
+        <section class="modal">
+          <div class="eyebrow"><span class="dot"></span> 결과</div>
+          <h1><span class="gradient" id="resultTitle">굿즈 찜 완료</span></h1>
+          <p class="lead" id="resultText">점수 계산 중...</p>
+          <div class="rule" id="resultRules"></div>
+          <div class="modal-actions">
+            <button class="big-btn wide" id="retryBtn" type="button">다시 플레이</button>
+            <a class="ghost-btn" href="https://windul2.github.io/Blind_Box/" target="_blank" rel="noopener">매장 페이지 열기</a>
+            <button class="ghost-btn" id="shareBtn" type="button">결과 공유</button>
+          </div>
+        </section>
+      </div>
+      <div class="fallback-cover" id="fallbackCover">
+        <div><b>게임 화면을 준비하지 못했어요</b><p>인터넷 연결을 확인한 뒤 다시 열어 주세요.</p></div>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const PROMO_URL = 'https://windul2.github.io/Blind_Box/';
+  const canvas = document.getElementById('game');
+  const ui = {
+    score: document.getElementById('score'), combo: document.getElementById('combo'), time: document.getElementById('time'), stock: document.getElementById('stock'), meter: document.getElementById('meter'),
+    assetStatus: document.getElementById('assetStatus'), startAssetNote: document.getElementById('startAssetNote'), startOverlay: document.getElementById('startOverlay'), endOverlay: document.getElementById('endOverlay'), fallbackCover: document.getElementById('fallbackCover'),
+    startBtn: document.getElementById('startBtn'), startQuickBtn: document.getElementById('startQuickBtn'), pauseBtn: document.getElementById('pauseBtn'), resetBtn: document.getElementById('resetBtn'),
+    retryBtn: document.getElementById('retryBtn'), reloadAssetsBtn: document.getElementById('reloadAssetsBtn'), shareBtn: document.getElementById('shareBtn'), touchPad: document.getElementById('touchPad'), tip: document.getElementById('tip'), toast: document.getElementById('toast'),
+    resultTitle: document.getElementById('resultTitle'), resultText: document.getElementById('resultText'), resultRules: document.getElementById('resultRules'),
+    catchPreview: document.getElementById('catchPreview'), previewImg: document.getElementById('previewImg'), previewTitle: document.getElementById('previewTitle'), previewPoint: document.getElementById('previewPoint')
+  };
+
+  function setAssetMessage(message){
+    if(ui.assetStatus) ui.assetStatus.textContent = message;
+    if(ui.startAssetNote) ui.startAssetNote.textContent = message;
+  }
+
+  if (!window.THREE) {
+    ui.fallbackCover.style.display = 'grid';
+    setAssetMessage('게임 화면을 불러오지 못했습니다.');
+    return;
+  }
+
+  const clamp = (v,min,max) => Math.max(min, Math.min(max, v));
+  const rand = (min,max) => min + Math.random() * (max-min);
+  const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  const state = {
+    vw: 1, vh: 1, aspect: 1, last: 0, running: false, paused: false, over: false,
+    score: 0, combo: 0, bestCombo: 0, stock: 0, time: 45, timeLimit: 45, spawn: 0,
+    player: {x:0, targetX:0, y:0, w:1.7, h:.62, speed:8},
+    keys: {left:false,right:false},
+    items: [], particles: [], assets: [], fallbackAssets: [], badAssets: [], eventAsset:null, playerMesh:null, playerTexture:null, glowTexture:null, loadedAssetCount:0, imageMode:'fallback', previewTimer:0, assetLoading:false
+  };
+
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, premultipliedAlpha:false});
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(48, 1, .1, 100);
+  camera.position.set(0,0,10);
+  camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0xffffff, 2.05));
+  const keyLight = new THREE.PointLight(0xff6688, 2.9, 30);
+  keyLight.position.set(-4,5,8);
+  scene.add(keyLight);
+  const rimLight = new THREE.PointLight(0x73d2ff, 2.15, 30);
+  rimLight.position.set(5,-1,7);
+  scene.add(rimLight);
+
+  const backgroundGroup = new THREE.Group();
+  const itemGroup = new THREE.Group();
+  const particleGroup = new THREE.Group();
+  scene.add(backgroundGroup, itemGroup, particleGroup);
+
+  function refreshWorldSize(){
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    renderer.setSize(w, h, false);
+    state.aspect = w / h;
+    camera.aspect = state.aspect;
+    camera.updateProjectionMatrix();
+    state.vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)) * camera.position.z;
+    state.vw = state.vh * state.aspect;
+    state.player.y = -state.vh * .365;
+    state.player.w = clamp(state.vw * .25, 1.65, 2.35);
+    state.player.h = .62;
+    updatePlayerMesh();
+  }
+
+  function makeCanvas(w,h,draw){
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); draw(ctx,w,h); return c;
+  }
+  function rounded(ctx,x,y,w,h,r){
+    r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+  function fitText(ctx,text,x,y,maxWidth,size,min){
+    let s=size; do{ctx.font=`900 ${s}px system-ui, -apple-system, sans-serif`; if(ctx.measureText(text).width<=maxWidth) break; s-=2;}while(s>=min);
+    ctx.fillText(text,x,y);
+  }
+  function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+    const chars = Array.from(text || ''); let line='', lines=[];
+    chars.forEach(ch=>{const t=line+ch; if(ctx.measureText(t).width>maxWidth && line){lines.push(line); line=ch;} else line=t;});
+    if(line) lines.push(line); lines.slice(0,maxLines).forEach((ln,i)=>ctx.fillText(ln,x,y+i*lineHeight));
+  }
+  function drawCover(ctx,img,x,y,w,h){
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const s = Math.max(w/iw,h/ih); const sw = w/s, sh = h/s;
+    const sx = (iw-sw)/2, sy = (ih-sh)/2;
+    ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+  }
+  function textureFromCanvas(canvas){
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  }
+  function buildCardCanvas(label, sub, img, palette){
+    return makeCanvas(512,640,(ctx,w,h)=>{
+      const p = palette || ['#ff355d','#ffd166','#73d2ff'];
+      const g=ctx.createLinearGradient(0,0,w,h); g.addColorStop(0,p[0]); g.addColorStop(.55,p[1]); g.addColorStop(1,p[2]);
+      ctx.fillStyle=g; rounded(ctx,0,0,w,h,54); ctx.fill();
+      ctx.save(); rounded(ctx,22,22,w-44,432,42); ctx.clip();
+      if(img){
+        ctx.save();
+        ctx.filter='brightness(1.16) saturate(1.12) contrast(1.02)';
+        drawCover(ctx,img,22,22,w-44,432);
+        ctx.restore();
+        ctx.fillStyle='rgba(255,255,255,.08)'; ctx.fillRect(22,22,w-44,432);
+      } else {
+        const gg=ctx.createLinearGradient(22,22,w-22,454); gg.addColorStop(0,'#fff4fb'); gg.addColorStop(1,'#291427');
+        ctx.fillStyle=gg; ctx.fillRect(22,22,w-44,432);
+        ctx.font='900 116px system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(255,53,93,.95)'; ctx.fillText('🎁',w/2,215);
+        ctx.font='800 36px system-ui, sans-serif'; ctx.fillStyle='#2b0c17'; ctx.fillText('BLIND BOX',w/2,322);
+      }
+      ctx.restore();
+      ctx.fillStyle='rgba(33,14,27,.68)'; rounded(ctx,22,470,w-44,142,34); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=3; rounded(ctx,22,470,w-44,142,34); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      fitText(ctx,label || '굿즈 카드',46,526,420,42,28);
+      ctx.fillStyle='rgba(255,237,245,.9)'; ctx.font='800 24px system-ui, -apple-system, sans-serif';
+      wrapText(ctx,sub || '홍보 페이지 속 굿즈 이미지',46,566,420,29,2);
+      ctx.fillStyle='rgba(255,255,255,.92)'; ctx.font='900 22px system-ui, sans-serif'; ctx.textAlign='right'; ctx.fillText('3D PICK',w-42,432);
+    });
+  }
+  function makeCardAsset(label, sub, img, palette){
+    let c = buildCardCanvas(label, sub, img, palette);
+    let preview;
+    try { preview = c.toDataURL('image/jpeg', .88); }
+    catch(e) { c = buildCardCanvas(label, sub, null, palette); preview = c.toDataURL('image/jpeg', .88); }
+    const tex = textureFromCanvas(c);
+    return {label: label || '굿즈 카드', sub: sub || '', texture: tex, preview, palette};
+  }
+  function makeGlowTexture(){
+    const c = makeCanvas(256,256,(ctx,w,h)=>{
+      const g=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+      g.addColorStop(0,'rgba(255,255,255,.95)');
+      g.addColorStop(.30,'rgba(255,209,102,.40)');
+      g.addColorStop(.62,'rgba(255,53,93,.18)');
+      g.addColorStop(1,'rgba(255,53,93,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    });
+    return textureFromCanvas(c);
+  }
+  function makePlayerTexture(){
+    const c = makeCanvas(512,220,(ctx,w,h)=>{
+      const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#fff');g.addColorStop(.45,'#ffd166');g.addColorStop(1,'#ff355d');
+      ctx.fillStyle=g;rounded(ctx,20,42,w-40,142,54);ctx.fill();
+      ctx.shadowColor='rgba(255,53,93,.55)';ctx.shadowBlur=26;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=7;rounded(ctx,20,42,w-40,142,54);ctx.stroke();ctx.shadowBlur=0;
+      ctx.fillStyle='#1d0710';ctx.textAlign='center';ctx.font='1000 56px system-ui, sans-serif';ctx.fillText('🛍️  PICK',w/2,130);
+      ctx.font='800 22px system-ui, sans-serif';ctx.fillText('오프라인 굿즈 구하기',w/2,164);
+    });
+    return textureFromCanvas(c);
+  }
+  function createPlayerMesh(){
+    state.playerTexture = makePlayerTexture();
+    const mat = new THREE.MeshStandardMaterial({map:state.playerTexture, transparent:true, roughness:.42, metalness:.15, side:THREE.DoubleSide});
+    state.playerMesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1), mat);
+    state.playerMesh.position.z = .45;
+    scene.add(state.playerMesh);
+    updatePlayerMesh();
+  }
+  function updatePlayerMesh(){
+    if(!state.playerMesh) return;
+    state.playerMesh.scale.set(state.player.w, state.player.h, 1);
+    state.playerMesh.position.set(state.player.x, state.player.y, .45);
+    state.playerMesh.rotation.z = Math.sin(performance.now()/230) * .015;
+  }
+  function makeGeneratedAssets(){
+    state.glowTexture = makeGlowTexture();
+    const labels = [
+      ['MIGO MIGO','대표 랜덤박스 포토존 굿즈',['#ff355d','#ffd166','#73d2ff']],
+      ['컬러풀 박스','선물하기 좋은 캐릭터 박스',['#73d2ff','#ff99b2','#ffd166']],
+      ['POP MART','피규어 컬렉션 존',['#7b61ff','#73d2ff','#ff355d']],
+      ['인형 키링','뽀글뽀글 신상 키링',['#ffd166','#80ffdb','#ff5f87']],
+      ['SKULLPANDA','소장하고 싶은 캐릭터존',['#1b1b2f','#ff5f87','#ffd166']],
+      ['DINO COOL','포근한 선물용 라인',['#80ffdb','#73d2ff','#ff99b2']],
+      ['노란 토끼','신상 인형 키링 픽',['#ffd166','#ff9f1c','#ff355d']],
+      ['초록 숲친구','망치를 든 뽀글 캐릭터',['#80ffdb','#2bdc8a','#ffd166']]
+    ];
+    state.fallbackAssets = labels.map(x=>makeCardAsset(x[0],x[1],null,x[2]));
+    state.assets = state.fallbackAssets.slice();
+    state.eventAsset = makeCardAsset('지인소개 이벤트','시간 보너스 + 큰 점수',null,['#ffd166','#ff5f87','#73d2ff']);
+    state.badAssets = ['품절 박스','빈 박스','놓친 굿즈'].map((txt,i)=>makeCardAsset(txt,'콤보가 끊겨요',null,[i===0?'#333':'#1b1b2f',i===1?'#ff355d':'#555','#111']));
+  }
+  function disposeObject(obj){
+    if(!obj) return;
+    if(obj.geometry) obj.geometry.dispose();
+    if(obj.material){
+      if(Array.isArray(obj.material)) obj.material.forEach(m=>m.dispose && m.dispose());
+      else obj.material.dispose && obj.material.dispose();
+    }
+  }
+  function makeCardMesh(asset, type){
+    const sideColor = type === 'bad' ? 0xff9caf : type === 'event' ? 0xffe08a : 0xffd7e8;
+    const sideMat = new THREE.MeshStandardMaterial({color:sideColor, roughness:.24, metalness:.18, emissive:sideColor, emissiveIntensity:.08});
+    const frontMat = new THREE.MeshStandardMaterial({map:asset.texture, transparent:true, roughness:.25, metalness:.06, side:THREE.FrontSide, color:0xffffff, emissive:0xffffff, emissiveIntensity:.10});
+    const backMat = new THREE.MeshStandardMaterial({color:type === 'event' ? 0xfff0bd : 0xffe8f4, roughness:.30, metalness:.12, emissive:0xffd6e8, emissiveIntensity:.07});
+    const geom = new THREE.BoxGeometry(1, 1.28, .08, 1, 1, 1);
+    const mesh = new THREE.Mesh(geom, [sideMat, sideMat, sideMat, sideMat, frontMat, backMat]);
+    mesh.castShadow = false;
+    return mesh;
+  }
+  function makeStars(){
+    backgroundGroup.clear();
+    const starCount = 90;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(starCount * 3);
+    for(let i=0;i<starCount;i++){
+      positions[i*3] = rand(-state.vw*.55, state.vw*.55);
+      positions[i*3+1] = rand(-state.vh*.55, state.vh*.55);
+      positions[i*3+2] = rand(-2.5,-.5);
+    }
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.PointsMaterial({color:0xffffff, size:.028, transparent:true, opacity:.55});
+    backgroundGroup.add(new THREE.Points(geometry, material));
+
+    const glowMat1 = new THREE.SpriteMaterial({map:state.glowTexture, color:0xff355d, transparent:true, opacity:.22, depthWrite:false, blending:THREE.AdditiveBlending});
+    const glow1 = new THREE.Sprite(glowMat1); glow1.position.set(0, state.vh*.24, -1.2); glow1.scale.set(state.vw*.85, state.vw*.85, 1); backgroundGroup.add(glow1);
+    const glowMat2 = new THREE.SpriteMaterial({map:state.glowTexture, color:0x80ffdb, transparent:true, opacity:.13, depthWrite:false, blending:THREE.AdditiveBlending});
+    const glow2 = new THREE.Sprite(glowMat2); glow2.position.set(-state.vw*.34, -state.vh*.30, -1.6); glow2.scale.set(state.vw*.55, state.vw*.55, 1); backgroundGroup.add(glow2);
+  }
+  function onResize(){
+    refreshWorldSize();
+    makeStars();
+  }
+  window.addEventListener('resize', onResize, {passive:true});
+
+  async function loadImage(src){
+    return new Promise((resolve,reject)=>{
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+  function absolutize(src, base){
+    try {
+      if(src.startsWith('data:image')) return src;
+      if(src.startsWith('//')) return location.protocol + src;
+      return new URL(src, base).href;
+    } catch(e){ return src; }
+  }
+  function extractImagesFromHtml(html, base){
+    const found = [];
+    const push = (src, alt='') => {
+      if(!src || src.startsWith('#')) return;
+      src = absolutize(src.replace(/&amp;/g,'&'), base);
+      if(!/^data:image|^https?:/i.test(src)) return;
+      found.push({src, alt});
+    };
+    let m;
+    const imgRe = /<img[^>]+(?:src|data-src|data-original)=["']([^"']+)["'][^>]*(?:alt=["']([^"']*)["'])?/gi;
+    while((m = imgRe.exec(html))) push(m[1], m[2] || '');
+    const srcsetRe = /(?:srcset|data-srcset)=["']([^"']+)["']/gi;
+    while((m = srcsetRe.exec(html))){
+      const first = m[1].split(',')[0].trim().split(/\s+/)[0];
+      push(first, '홍보 페이지 이미지');
+    }
+    const bgRe = /url\((['"]?)([^'")]+)\1\)/gi;
+    while((m = bgRe.exec(html))) push(m[2], '홍보 페이지 캡쳐 이미지');
+    const unique = [];
+    const seen = new Set();
+    for(const item of found){
+      const key = item.src.slice(0,180);
+      if(!seen.has(key)){ seen.add(key); unique.push(item); }
+    }
+    return unique;
+  }
+  async function loadPromoAssets(manual = false){
+    if(state.assetLoading) return false;
+    state.assetLoading = true;
+    const oldButtonText = ui.reloadAssetsBtn ? ui.reloadAssetsBtn.textContent : '';
+    if(ui.reloadAssetsBtn){
+      ui.reloadAssetsBtn.disabled = true;
+      ui.reloadAssetsBtn.textContent = '읽는 중…';
+    }
+    setAssetMessage(manual ? '굿즈 사진을 다시 읽는 중…' : '굿즈 사진을 불러오는 중…');
+    if(manual) flash('이미지 다시 읽는 중');
+
+    try{
+      const candidates = [];
+      try {
+        if(location.origin && /^https?:/i.test(location.origin)) candidates.push(new URL('/Blind_Box/', location.origin).href);
+      } catch(e) {}
+      candidates.push(PROMO_URL);
+
+      let html = '', used = '';
+      for(const url of candidates){
+        try{
+          const res = await fetch(url, {cache:'no-store', mode:'cors'});
+          if(!res.ok) throw new Error(String(res.status));
+          html = await res.text(); used = url; break;
+        } catch(e) {}
+      }
+
+      if(!html){
+        state.imageMode = 'fallback';
+        state.assets = state.fallbackAssets.slice();
+        state.loadedAssetCount = 0;
+        setAssetMessage('사진을 불러오지 못해 기본 굿즈 카드로 플레이합니다.');
+        if(manual) flash('기본 카드로 플레이');
+        return false;
+      }
+
+      const labels = ['매장 외관','찾아오는 길','이벤트','MIGO MIGO','컬러풀 박스','POP MART','DINO COOL','스컬판다','인형 키링','노란 토끼','키링 월','초록 숲친구','랜덤박스','피규어'];
+      const candidatesImages = extractImagesFromHtml(html, used).slice(0,18);
+      const loaded = [];
+      for(let i=0;i<candidatesImages.length;i++){
+        try{
+          const img = await loadImage(candidatesImages[i].src);
+          if((img.naturalWidth || img.width) < 20 || (img.naturalHeight || img.height) < 20) continue;
+          loaded.push({img, alt:candidatesImages[i].alt || labels[i%labels.length]});
+        } catch(e) {}
+      }
+
+      if(loaded.length){
+        state.assets = loaded.map((it,i)=>makeCardAsset(labels[i%labels.length], (it.alt || '굿즈 사진').replace(/\s+/g,' ').slice(0,50), it.img, null));
+        state.loadedAssetCount = loaded.length;
+        state.imageMode = 'promo';
+        setAssetMessage(`굿즈 사진 ${loaded.length}장 적용 완료`);
+        if(manual) flash(`이미지 ${loaded.length}장 적용`);
+        return true;
+      }
+
+      state.assets = state.fallbackAssets.slice();
+      state.loadedAssetCount = 0;
+      state.imageMode = 'fallback';
+      setAssetMessage('기본 굿즈 카드로 플레이합니다.');
+      if(manual) flash('기본 카드로 플레이');
+      return false;
+    } finally {
+      state.assetLoading = false;
+      if(ui.reloadAssetsBtn){
+        ui.reloadAssetsBtn.disabled = false;
+        ui.reloadAssetsBtn.textContent = oldButtonText || '이미지 다시 읽기';
+      }
+    }
+  }
+
+  function resetGame(){
+    state.score=0; state.combo=0; state.bestCombo=0; state.stock=0; state.time=state.timeLimit; state.spawn=0; state.over=false; state.paused=false; state.player.x=0; state.player.targetX=0; state.previewTimer=0;
+    state.items.forEach(it=>{ itemGroup.remove(it.mesh); disposeObject(it.mesh); });
+    state.items=[];
+    state.particles.forEach(p=>particleGroup.remove(p.sprite)); state.particles=[];
+    ui.catchPreview.classList.remove('show'); ui.endOverlay.classList.add('hidden'); updateHud();
+  }
+  function startGame(){
+    resetGame(); state.running=true; ui.startOverlay.classList.add('hidden'); ui.tip.classList.remove('hidden'); ui.startQuickBtn.textContent='진행중'; ui.pauseBtn.textContent='일시정지'; flash('굿즈를 찜하세요!');
+  }
+  function pauseToggle(){
+    if(!state.running || state.over) return;
+    state.paused=!state.paused; ui.pauseBtn.textContent=state.paused?'계속':'일시정지'; ui.startQuickBtn.textContent=state.paused?'계속':'진행중'; flash(state.paused?'잠시 멈춤':'다시 시작');
+  }
+  function endGame(){
+    state.running=false; state.over=true; ui.endOverlay.classList.remove('hidden'); ui.startQuickBtn.textContent='시작'; ui.pauseBtn.textContent='일시정지';
+    const rank = state.score>=3400 ? '레전드 굿즈 헌터' : state.score>=2200 ? '굿즈 수집 고수' : state.score>=1100 ? '랜덤박스 입문 성공' : '다시 도전하면 더 잘할 수 있어요';
+    ui.resultTitle.textContent = rank;
+    ui.resultText.textContent = `${state.stock}개의 굿즈를 찜했고, 최고 콤보는 ${state.bestCombo}회입니다. 마음에 드는 클로즈업 사진은 홍보 페이지에서 캡처해 문의하면 좋아요.`;
+    ui.resultRules.innerHTML = `<div>🎯 최종 점수: <b>${state.score.toLocaleString()}점</b></div><div>🛍️ 찜한 굿즈: <b>${state.stock}개</b></div><div>🔥 최고 콤보: <b>${state.bestCombo}회</b></div>`;
+  }
+  function updateHud(){
+    ui.score.textContent = state.score.toLocaleString(); ui.combo.textContent = state.combo; ui.time.textContent = Math.ceil(state.time); ui.stock.textContent = state.stock;
+    ui.meter.style.width = `${clamp((state.time/state.timeLimit)*100,0,100)}%`;
+  }
+  let toastTimer=0;
+  function flash(text){
+    ui.toast.textContent = text; ui.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),760);
+  }
+  let previewTimerId=0;
+  function showCloseup(asset, pointText){
+    ui.previewImg.src = asset.preview;
+    ui.previewTitle.textContent = asset.label || '굿즈 획득';
+    ui.previewPoint.textContent = pointText || '클로즈업 표시';
+    ui.catchPreview.classList.add('show');
+    clearTimeout(previewTimerId);
+    previewTimerId = setTimeout(()=>ui.catchPreview.classList.remove('show'), 1350);
+  }
+  function addParticles(x,y,color=0xffd166,count=12){
+    for(let i=0;i<count;i++){
+      const mat = new THREE.SpriteMaterial({map:state.glowTexture, color, transparent:true, opacity:.85, depthWrite:false, blending:THREE.AdditiveBlending});
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.set(x,y,.8);
+      const scale = rand(.16,.35);
+      sprite.scale.set(scale,scale,1);
+      particleGroup.add(sprite);
+      state.particles.push({sprite, vx:rand(-1.6,1.6), vy:rand(-.6,2.6), life:rand(.35,.8), max:.8});
+    }
+  }
+  function spawnItem(){
+    const r=Math.random(); let type='good';
+    if(r>.925) type='bad'; else if(r>.84) type='event'; else if(r>.68) type='rare';
+    const asset = type==='bad' ? choice(state.badAssets) : (type==='event' ? state.eventAsset : choice(state.assets));
+    const mesh = makeCardMesh(asset, type);
+    const h = type==='event' ? rand(1.35,1.55) : type==='bad' ? rand(1.20,1.46) : rand(1.12,1.42);
+    const w = h * .78;
+    mesh.scale.set(w, h, 1);
+    mesh.position.set(rand(-state.vw*.42,state.vw*.42), state.vh*.55 + h, rand(-.4,.3));
+    mesh.rotation.set(rand(-.36,.36), rand(-.38,.38), rand(-.24,.24));
+    itemGroup.add(mesh);
+    state.items.push({type, asset, mesh, w, h, speed:type==='bad'?rand(3.2,4.45):type==='event'?rand(2.45,3.35):rand(2.55,3.75), rx:rand(-1.2,1.2), ry:rand(-1.6,1.6), rz:rand(-1.4,1.4), caught:false});
+  }
+  function collide(item){
+    const px = state.player.x, py = state.player.y;
+    return Math.abs(item.mesh.position.x-px) < (item.w + state.player.w) * .43 && Math.abs(item.mesh.position.y-py) < (item.h + state.player.h) * .38;
+  }
+  function catchItem(item){
+    item.caught=true;
+    itemGroup.remove(item.mesh);
+    const x = item.mesh.position.x, y = item.mesh.position.y;
+    if(item.type==='bad'){
+      state.combo=0; state.score=Math.max(0,state.score-120); flash('품절 박스! -120'); showCloseup(item.asset, '콤보 끊김'); addParticles(x,y,0xff355d,14); return;
+    }
+    let gain = 0;
+    if(item.type==='event'){
+      state.combo+=2; state.stock+=1; state.time=clamp(state.time+4,0,state.timeLimit+8); gain=340+state.combo*20; state.score+=gain; flash(`이벤트 보너스 +${gain}`); addParticles(x,y,0xffd166,20);
+    } else {
+      state.combo+=1; state.stock+=1; gain=(item.type==='rare'?190:100) + Math.min(state.combo,20)*12; state.score+=gain; flash(`굿즈 찜 +${gain}`); addParticles(x,y,item.type==='rare'?0x80ffdb:0xffd166,12);
+    }
+    showCloseup(item.asset, `+${gain} / 콤보 ${state.combo}`);
+    state.bestCombo=Math.max(state.bestCombo,state.combo);
+  }
+  function update(dt){
+    if(!state.running || state.paused || state.over) return;
+    state.time -= dt; if(state.time<=0){state.time=0; updateHud(); endGame(); return;}
+    state.spawn -= dt; if(state.spawn<=0){ spawnItem(); state.spawn = Math.max(.30, .72 - state.score/9000); }
+    if(state.keys.left) state.player.targetX -= state.player.speed*dt;
+    if(state.keys.right) state.player.targetX += state.player.speed*dt;
+    state.player.targetX = clamp(state.player.targetX, -state.vw*.43, state.vw*.43);
+    state.player.x += (state.player.targetX-state.player.x) * Math.min(1, dt*11);
+    updatePlayerMesh();
+    for(const item of state.items){
+      item.mesh.position.y -= item.speed * dt;
+      item.mesh.rotation.x += item.rx * dt;
+      item.mesh.rotation.y += item.ry * dt;
+      item.mesh.rotation.z += item.rz * dt;
+      item.mesh.position.z = Math.sin(performance.now()/700 + item.mesh.position.x) * .18;
+      if(!item.caught && collide(item)) catchItem(item);
+      if(!item.caught && item.mesh.position.y < -state.vh*.58 - item.h){
+        item.caught=true; itemGroup.remove(item.mesh); disposeObject(item.mesh);
+        if(item.type!=='bad') state.combo=0;
+      }
+    }
+    state.items = state.items.filter(it=>!it.caught);
+    for(const p of state.particles){
+      p.sprite.position.x += p.vx * dt;
+      p.sprite.position.y += p.vy * dt;
+      p.vy -= 3.4 * dt;
+      p.life -= dt;
+      const a = Math.max(0, p.life / p.max);
+      p.sprite.material.opacity = a;
+      p.sprite.scale.multiplyScalar(1 + dt*.6);
+      if(p.life<=0) particleGroup.remove(p.sprite);
+    }
+    state.particles = state.particles.filter(p=>p.life>0);
+    updateHud();
+  }
+  function render(now){
+    const dt = Math.min(.033, ((now || 0) - state.last)/1000 || .016); state.last = now || 0;
+    const t = (now || 0)/1000;
+    if(backgroundGroup.children[0] && backgroundGroup.children[0].geometry){
+      const pos = backgroundGroup.children[0].geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        let y = pos.getY(i) - dt * (.15 + (i%7)*.018);
+        if(y < -state.vh*.57) y = state.vh*.57;
+        pos.setY(i, y);
+      }
+      pos.needsUpdate = true;
+    }
+    keyLight.intensity = 2.3 + Math.sin(t*1.8)*.25;
+    rimLight.position.x = Math.sin(t*.6) * 5.2;
+    update(dt);
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+  function pointerToTarget(ev){
+    const rect=canvas.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const normalized = clamp((clientX-rect.left)/rect.width, 0, 1);
+    state.player.targetX = (normalized - .5) * state.vw;
+    state.player.targetX = clamp(state.player.targetX, -state.vw*.43, state.vw*.43);
+  }
+  ui.touchPad.addEventListener('pointerdown', e=>{pointerToTarget(e); if(state.running) ui.tip.classList.add('hidden');});
+  ui.touchPad.addEventListener('pointermove', e=>{pointerToTarget(e); if(state.running) ui.tip.classList.add('hidden');});
+  canvas.addEventListener('pointermove', e=>{ if(e.pointerType==='mouse') pointerToTarget(e); }, {passive:true});
+  window.addEventListener('keydown', e=>{ if(e.key==='ArrowLeft'||e.key==='a') state.keys.left=true; if(e.key==='ArrowRight'||e.key==='d') state.keys.right=true; if(e.key===' ') pauseToggle(); });
+  window.addEventListener('keyup', e=>{ if(e.key==='ArrowLeft'||e.key==='a') state.keys.left=false; if(e.key==='ArrowRight'||e.key==='d') state.keys.right=false; });
+  ui.startBtn.addEventListener('click', startGame);
+  ui.startQuickBtn.addEventListener('click', ()=> state.running && !state.over ? pauseToggle() : startGame());
+  ui.pauseBtn.addEventListener('click', pauseToggle);
+  ui.resetBtn.addEventListener('click', ()=>{resetGame(); ui.startOverlay.classList.remove('hidden'); state.running=false; ui.startQuickBtn.textContent='시작'; ui.pauseBtn.textContent='일시정지';});
+  ui.retryBtn.addEventListener('click', startGame);
+  ui.reloadAssetsBtn.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); loadPromoAssets(true); });
+  ui.shareBtn.addEventListener('click', async ()=>{
+    const text = `블라인드박스 러시 결과: ${state.score.toLocaleString()}점 / ${state.stock}개 찜! 오산 블라인드박스 패션점 구경하기 ${PROMO_URL}`;
+    try{ if(navigator.share) await navigator.share({title:'블라인드박스 러시', text, url:PROMO_URL}); else { await navigator.clipboard.writeText(text); flash('결과 문구 복사 완료'); } }
+    catch(e){ flash('공유를 취소했어요'); }
+  });
+
+  makeGeneratedAssets();
+  createPlayerMesh();
+  refreshWorldSize();
+  makeStars();
+  resetGame();
+  requestAnimationFrame(render);
+  loadPromoAssets();
+})();
+</script>
+</body>
+</html>
